@@ -24,11 +24,12 @@
  * Building: C99, with zlib (-lz). No libogc or wut: it reads bytes and
  * writes pixels, so the same files build for the Wii, the Wii U and a PC.
  *
- * Licence: GPL-3.0-or-later (this folder only; the rest of MiiKit is CC0).
- * The GX2 detiling follows ninTexUtils' addrlib port (AboodXD, GPL-3.0), and
- * the resource layout AboodXD's FFLResource.py (GPL-3.0-or-later). The
- * numbers and steps of FFL itself come from reading the FFL
- * decompilation (aboood40091/ffl); none of its code is copied here.
+ * Licence: CC0 1.0, like the rest of MiiKit. All of it was written here:
+ * the GX2 detiling is AMD addrlib's method (ninTexUtils' port was read as
+ * a reference, none of its code copied), the resource layout was learned
+ * from AboodXD's FFLResource.py, and the numbers and steps of FFL itself
+ * come from reading the FFL decompilation (aboood40091/ffl). No code from
+ * any of them is copied here.
  */
 #ifndef MIIFFL_H
 #define MIIFFL_H

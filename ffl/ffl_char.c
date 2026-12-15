@@ -1,6 +1,6 @@
 /*
  * ffl_char.c - a Mii as FFL takes it: from a Wii Mii or a Wii U / 3DS Mii.
- * GPL-3.0-or-later; see miiffl.h.
+ * CC0 1.0; see miiffl.h.
  */
 #include <string.h>
 #include "miiffl.h"

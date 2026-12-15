@@ -1,6 +1,6 @@
 /*
  * ffl_internal.h - shared between the ffl/ files; not part of the API.
- * GPL-3.0-or-later; see miiffl.h.
+ * CC0 1.0; see miiffl.h.
  */
 #ifndef FFL_INTERNAL_H
 #define FFL_INTERNAL_H

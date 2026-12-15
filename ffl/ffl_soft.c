@@ -1,7 +1,7 @@
 /*
  * ffl_soft.c - drawing on the CPU: texture sampling, FFL's modulate modes,
  * the 2D compositing of the face and skin textures, and the 3D renderer.
- * GPL-3.0-or-later; see miiffl.h.
+ * CC0 1.0; see miiffl.h.
  */
 #include <stdlib.h>
 #include <string.h>

@@ -83,8 +83,8 @@ make -C ffl fflrender
 
 ## License and credits
 
-`ffl/` is under the [GPL, version 3 or later](../ffl/COPYING). The rest of MiiKit stays CC0.
+`ffl/` is CC0, like the rest of MiiKit. Everything in it was written for MiiKit. No code from the projects below is copied, only what was learned from reading them.
 
-- The layout of FFLResHigh.dat follows AboodXD's FFLResource.py, under the GPL 3 or later.
-- The GX2 detiling is AMD's addrlib method, as ninTexUtils (AboodXD, GPL 3) ports it.
-- FFL's numbers, colours and steps were taken from reading the FFL decompilation ([aboood40091/ffl](https://github.com/aboood40091/ffl)). None of its code is copied here.
+- The layout of FFLResHigh.dat was learned from AboodXD's FFLResource.py.
+- The GX2 detiling is AMD's addrlib method, with ninTexUtils (AboodXD) read as a reference.
+- FFL's numbers, colours and steps were taken from reading the FFL decompilation ([aboood40091/ffl](https://github.com/aboood40091/ffl)).

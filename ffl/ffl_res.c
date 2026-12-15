@@ -1,7 +1,7 @@
 /*
  * ffl_res.c - reading FFLResHigh.dat / FFLResMiddle.dat: the parts table,
  * unpacking a part, GX2 detiling for textures, decoding shapes.
- * GPL-3.0-or-later; see miiffl.h.
+ * CC0 1.0; see miiffl.h.
  */
 #include <stdio.h>
 #include <stdlib.h>

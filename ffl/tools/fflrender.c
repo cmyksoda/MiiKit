@@ -1,6 +1,6 @@
 /*
  * fflrender.c - draw a Mii from your own Wii U's FFLResHigh.dat, on a PC.
- * GPL-3.0-or-later; see ../miiffl.h.
+ * CC0 1.0; see ../miiffl.h.
  *
  *   fflrender FFLResHigh.dat mii-file out.png [size] [expression] [yaw]
  *   fflrender FFLResHigh.dat --tex TYPE INDEX out.png

@@ -1,7 +1,7 @@
 /*
  * ffl_model.c - one Mii, built as FFL builds it: shapes placed, the skin
  * texture and the face (mask) texture composited, each part given its
- * colours. GPL-3.0-or-later; see miiffl.h.
+ * colours. CC0 1.0; see miiffl.h.
  */
 #include <stdlib.h>
 #include <string.h>

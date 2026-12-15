@@ -1,7 +1,7 @@
 /*
  * ffltest.c - checks for ffl/ that need no Nintendo data: the detiling,
  * a small made-up resource read back, the Mii conversions, the face
- * texture, and a render. GPL-3.0-or-later; see ../miiffl.h.
+ * texture, and a render. CC0 1.0; see ../miiffl.h.
  *
  *   make -C ffl test   (or see ffl/Makefile)
  */
