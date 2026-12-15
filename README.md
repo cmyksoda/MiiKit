@@ -17,6 +17,7 @@ MiiKit started as sdk/mii in [hbc-reborn](https://github.com/Monsterray/hbc-rebo
 | `miibody.c` | The Mii Channel's own bodies, skinned on the GPU, with their animations |
 | `miifx.c` | The Mii Channel's particle effects |
 | `miinand.c` | Reads the face models and bodies from the Wii's NAND |
+| `ffl/` | Experimental, on `dev/jaxi-ffl`: draws Miis as the Wii U and 3DS do, from the user's own `FFLResHigh.dat`. GPL 3 or later. See [docs/ffl.md](docs/ffl.md) |
 
 Copy the files you need into your project. [example/](example) is a whole program that uses `mii.c`.
 
@@ -91,7 +92,7 @@ Animations, effects, crowds of Miis and the rest are in [docs/drawing.md](docs/d
 
 ## License
 
-MiiKit is in the public domain, under [CC0 1.0](LICENSE).
+MiiKit is in the public domain, under [CC0 1.0](LICENSE). The experimental `ffl/` folder is under the [GPL, version 3 or later](ffl/COPYING).
 
 MiiKit isn't affiliated with Nintendo.
 
