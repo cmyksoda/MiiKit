@@ -2,3 +2,7 @@ project-notes/
 project-data/
 example/*.elf
 example/*.dol
+ffl/fflrender
+ffl/ffltest
+ffl/ffltest-res.dat
+ffl/ffltest-render.raw
