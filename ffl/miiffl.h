@@ -16,10 +16,10 @@
  *   ffl_render(&model, ...)          draws it on the CPU into RGBA pixels
  *                                    with alpha (no GPU needed)
  *
- * Status (docs/ffl.md has the details): written from the FFL decompilation
- * and checked by its own tests, but NOT yet run against a real
- * FFLResHigh.dat. Expect mistakes in orientation and colour until it has
- * been.
+ * Status (docs/ffl.md has the details): written from the FFL decompilation,
+ * checked by its own tests, then compared with Mii Maker using a real
+ * FFLResHigh.dat (December 2026). Hats aren't drawn yet, and winks and
+ * glasses on a turned head are still unchecked.
  *
  * Building: C99, with zlib (-lz). No libogc or wut: it reads bytes and
  * writes pixels, so the same files build for the Wii, the Wii U and a PC.

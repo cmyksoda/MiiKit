@@ -2,9 +2,9 @@
 
 `ffl/` is an experiment on the `dev/jaxi-ffl` branch: a renderer for the Wii U's face library, FFL, written in plain C so the same files build for the Wii, the Wii U and a PC. The goal is for MiiKit to draw Miis for both sides: RFL's look on the Wii (`miidraw.c`) and FFL's look from a Wii U Mii or a Wii Mii.
 
-It reads the user's own `FFLResHigh.dat`, converts a Mii to FFL's character info, places the head's shapes the way FFL does, composites the face and skin textures, and draws the result on the CPU into RGBA pixels.
+It reads the user's own `FFLResHigh.dat`, converts a Mii to FFL's character info, places the head's shapes the way FFL does, composites the face and skin textures, and draws the result on the CPU into RGBA pixels, lit the way Mii Maker lights Miis.
 
-**It has not been run against a real `FFLResHigh.dat` yet.** Everything below "Works" was checked with made-up data, not Nintendo's.
+It was first run against a real `FFLResHigh.dat` on December 16, 2026, drawing five Wii U Miis that were then compared with Mii Maker on the same console. The checks in `ffl/test` use made-up data, not Nintendo's.
 
 ## Status
 
@@ -17,24 +17,29 @@ It reads the user's own `FFLResHigh.dat`, converts a Mii to FFL's character info
 - **Shapes**: positions, 10-10-10 normals, texture coordinates, colours, indices, bounding box and transform.
 - **Building a Mii**: hair, forehead and cap placed at the face's hair position and mirrored for a flipped parting, the nose and glasses scaled and moved from the face centre, beards as shapes or drawn on the skin, all 19 expressions, and FFL's colours.
 - **The face texture**: eyes, eyebrows, mouth, mustache and mole placed, rotated and coloured with FFL's numbers, in FFL's two passes.
-- **Drawing**: a z-buffered, 2x2 supersampled CPU renderer with perspective-correct textures, FFL's culling, opaque parts first and see-through ones blended over them. The camera turns and frames the whole head or just the face.
+- **Drawing**: a z-buffered, 2x2 supersampled CPU renderer with perspective-correct textures, FFL's culling, opaque parts first and see-through ones blended over them. Textures are sampled mirrored, as FFL samples them, so the skin texture (half the face) covers the whole face. The camera turns and frames the whole head or just the face.
 
 The checks run under AddressSanitizer and UndefinedBehaviorSanitizer without a complaint.
+
+### Matches Mii Maker (checked with a real `FFLResHigh.dat`)
+
+- Textures come out clean, so the detiling is right.
+- The face texture sits upright on the face and the eyes aren't mirrored.
+- No hair parts go missing, so the culling is the right way around.
+- Hair shapes and colors, freckles, glasses, tinted sunglasses and eye colors look as they do in Mii Maker.
+- The lighting is Nintendo's sample shader for FFL, with its light, each part's material, the rim light and the hair's sheen along its tangents. Iwata's skin comes out within about 10 levels of Mii Maker's on his forehead and cheeks.
 
 ### Not done yet
 
 - **A GPU path.** There's no GX (Wii) or GX2 (Wii U) drawing yet, only the CPU renderer. The model it builds (placed shapes, textures, modes and colours) is meant to be handed to `miidraw.c` on the Wii, or to a GX2 shader on the Wii U, next.
 - **Hats.** FFL's second hair model (hair 2, cap 2, forehead 2), used under hats, isn't wired up.
-- **FFL's shader.** Lighting is one directional light and an ambient term, near FFL's look but not its specular or rim light. The shapes' vertex colours are read and not used.
 - **The sRGB colour set** and the body, height and build.
 
 ### Guesses to check against a real `FFLResHigh.dat`
 
-- **Which way the face texture sits on the mask shape**, and whether the eyes come out mirrored.
-- **Glass texture wrapping.** It's mirrored across the middle here.
+- **Glass texture wrapping with the head turned.** Front on, Iwata's and Brenderell's glasses match Mii Maker.
 - **The minimum heights** some eyes and mouths are kept to. FFL's 12 is assumed to be at a 256 texture.
 - **The open eye in a wink.** Its rotation may be off by one step.
-- **Culling.** It assumes counter-clockwise front faces. If parts of the hair disappear, this is why.
 
 ## Getting FFLResHigh.dat
 
@@ -88,3 +93,4 @@ make -C ffl fflrender
 - The layout of FFLResHigh.dat was learned from AboodXD's FFLResource.py.
 - The GX2 detiling is AMD's addrlib method, with ninTexUtils (AboodXD) read as a reference.
 - FFL's numbers, colours and steps were taken from reading the FFL decompilation ([aboood40091/ffl](https://github.com/aboood40091/ffl)).
+- The light and materials are those of Nintendo's sample shader for FFL, as [aboood40091/FFL-Testing](https://github.com/aboood40091/FFL-Testing) ports it.
