@@ -382,6 +382,8 @@ static void adjust(ffl_shape *s, int flip, float sx, float sy, const float t[3])
 		if (flip) {
 			p[0] = -p[0];
 			s->nrm[3 * v] = -s->nrm[3 * v];
+			if (s->tan)
+				s->tan[3 * v] = -s->tan[3 * v];
 		}
 		p[0] = p[0] * sx + t[0];
 		p[1] = p[1] * sy + t[1];

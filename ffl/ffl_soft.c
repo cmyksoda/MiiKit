@@ -156,14 +156,15 @@ void ffl_canvas_full(ffl_canvas *c, const ffl_tex *tex, int mode, const float co
 /* ---- 3D --------------------------------------------------------------------------
  * A plain perspective rasteriser: z-buffer, perspective-correct texture
  * coordinates, back or front faces culled as FFL culls them, opaque parts
- * first and the see-through ones blended over them. Lighting is one
- * directional light and an ambient term, near FFL's default look but not
- * its shader. */
+ * first and the see-through ones blended over them, all lit by FFL's
+ * sample shader, as Mii Maker lights Miis. */
 
 typedef struct {
 	float x, y, z, w;   /* screen x, y; depth; 1/w */
-	float u, v;         /* divided by w */
-	float n[3];         /* divided by w */
+	float u, v;         /* these and the rest: divided by w */
+	float n[3], t[3];   /* normal and tangent, in view space */
+	float e[3];         /* position in view space */
+	float prm[4];       /* the vertex color: FFL's lighting parameters */
 } svert;
 
 typedef struct {
@@ -172,21 +173,76 @@ typedef struct {
 	float *depth;
 } target;
 
-static const float LIGHT[3] = { -0.4531539f, 0.4226183f, 0.7848858f };
-#define AMBIENT 0.62f
-#define DIFFUSE 0.48f
+/* The light and each part's material, from Nintendo's sample shader
+ * (aboood40091/FFL-Testing's port). Parts are in FFL's modulate type order. */
+static const float LIGHT_DIR[3] = { -0.4531539f, 0.4226179f, 0.7848859f };
+#define LIGHT_AMBIENT  0.73f
+#define LIGHT_DIFFUSE  0.6f
+#define LIGHT_SPECULAR 0.7f
+#define RIM_COLOR      0.3f
+#define RIM_POWER      2.0f
 
-static void shade(const ffl_part *p, const svert *a, const svert *b, const svert *c,
+typedef struct {
+	float ambient[3], diffuse, specular, power;
+	int aniso;          /* hair's sheen along its tangents, else Blinn */
+} material;
+
+static const material MATERIAL[FFL_PART_COUNT] = {
+	{ { .85f, .75f, .75f }, .75f, .30f, 1.2f, 0 },  /* faceline */
+	{ { 1, 1, 1 }, .7f, 0, 40, 1 },                 /* beard */
+	{ { .90f, .85f, .85f }, .75f, .22f, 1.5f, 0 },  /* nose */
+	{ { .85f, .75f, .75f }, .75f, .30f, 1.2f, 0 },  /* forehead */
+	{ { 1, 1, 1 }, .7f, .35f, 10, 1 },              /* hair */
+	{ { .75f, .75f, .75f }, .72f, .30f, 1.5f, 0 },  /* cap */
+	{ { 1, 1, 1 }, .7f, 0, 40, 1 },                 /* mask */
+	{ { 1, 1, 1 }, .7f, 0, 40, 1 },                 /* noseline */
+	{ { 1, 1, 1 }, .7f, 0, 40, 1 },                 /* glass */
+};
+
+static float dot3(const float *a, const float *b) {
+	return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+/* prm is the vertex color: r mixes the sheen with Blinn, g is the sheen's
+ * strength, a the rim's width. */
+static void light(const material *m, const float n[3], const float tan[3], const float eye[3],
+	const float prm[4], float rgb[3]) {
+	const float *l = LIGHT_DIR;
+	float ln = dot3(l, n);
+	float r[3] = { 2 * ln * n[0] - l[0], 2 * ln * n[1] - l[1], 2 * ln * n[2] - l[2] };
+	float reflection = powf(fmaxf(dot3(r, eye), 0), m->power), strength = 1;
+	if (m->aniso) {
+		float lt = dot3(l, tan), vt = dot3(eye, tan);
+		float vr = sqrtf(fmaxf(1 - lt * lt, 0)) * sqrtf(fmaxf(1 - vt * vt, 0)) - lt * vt;
+		float aniso = powf(fmaxf(vr, 0), m->power);
+		reflection = aniso + (reflection - aniso) * prm[0];
+		strength = prm[1];
+	}
+	float spec = LIGHT_SPECULAR * m->specular * reflection * strength;
+	float rim = RIM_COLOR * powf(prm[3] * (1 - fabsf(n[2])), RIM_POWER);
+	float diffuse = LIGHT_DIFFUSE * m->diffuse * fmaxf(ln, 0.1f);
+	for (int k = 0; k < 3; k++)
+		rgb[k] = (LIGHT_AMBIENT * m->ambient[k] + diffuse) * rgb[k] + spec + rim;
+}
+
+static void shade(const ffl_part *p, const material *mt, const svert *a, const svert *b, const svert *c,
 	float l0, float l1, float l2, int see_through, target *t, int x, int y, float z) {
 	float iw = l0 * a->w + l1 * b->w + l2 * c->w;
 	float u = (l0 * a->u + l1 * b->u + l2 * c->u) / iw;
 	float v = (l0 * a->v + l1 * b->v + l2 * c->v) / iw;
-	float n[3];
-	for (int k = 0; k < 3; k++)
+	float n[3], tan[3], eye[3], prm[4];
+	for (int k = 0; k < 3; k++) {
 		n[k] = (l0 * a->n[k] + l1 * b->n[k] + l2 * c->n[k]) / iw;
-	float nl = sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
-	float d = nl > 1e-6f ? (n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / nl : 1;
-	float light = AMBIENT + DIFFUSE * (d > 0 ? d : 0);
+		tan[k] = (l0 * a->t[k] + l1 * b->t[k] + l2 * c->t[k]) / iw;
+		eye[k] = -(l0 * a->e[k] + l1 * b->e[k] + l2 * c->e[k]) / iw;
+	}
+	for (int k = 0; k < 4; k++)
+		prm[k] = (l0 * a->prm[k] + l1 * b->prm[k] + l2 * c->prm[k]) / iw;
+	float nl = sqrtf(dot3(n, n)), el = sqrtf(dot3(eye, eye));
+	for (int k = 0; k < 3; k++) {
+		n[k] = nl > 1e-6f ? n[k] / nl : k == 2;
+		eye[k] = el > 1e-6f ? eye[k] / el : k == 2;
+	}
 
 	float tx[4] = { 1, 1, 1, 1 }, s[4];
 	/* Mirrored, as FFL samples: the skin and glass textures are half of
@@ -194,11 +250,12 @@ static void shade(const ffl_part *p, const svert *a, const svert *b, const svert
 	if (p->tex)
 		ffl_sample(p->tex, u, v, FFL_WRAP_MIRROR, tx);
 	ffl_modulate(p->mode, (const float (*)[3]) p->color, tx, s);
+	light(mt, n, tan, eye, prm, s);
 	size_t i = (size_t) y * t->w + x;
 	float *o = t->rgba + 4 * i;
 	if (!see_through) {
 		for (int k = 0; k < 3; k++)
-			o[k] = clamp01(s[k] * light);
+			o[k] = clamp01(s[k]);
 		o[3] = 1;
 		t->depth[i] = z;
 		return;
@@ -206,11 +263,12 @@ static void shade(const ffl_part *p, const svert *a, const svert *b, const svert
 	if (s[3] <= 0)
 		return;
 	for (int k = 0; k < 3; k++)
-		o[k] = clamp01(s[k] * light) * s[3] + o[k] * (1 - s[3]);
+		o[k] = clamp01(s[k]) * s[3] + o[k] * (1 - s[3]);
 	o[3] = s[3] + o[3] * (1 - s[3]);
 }
 
-static void draw_tri(const ffl_part *p, svert *a, svert *b, svert *c, int see_through, target *t) {
+static void draw_tri(const ffl_part *p, const material *mt, svert *a, svert *b, svert *c, int see_through,
+	target *t) {
 	float area = (b->x - a->x) * (c->y - a->y) - (b->y - a->y) * (c->x - a->x);
 	if (fabsf(area) < 1e-12f)
 		return;
@@ -243,7 +301,7 @@ static void draw_tri(const ffl_part *p, svert *a, svert *b, svert *c, int see_th
 			/* See-through parts lie on the face: let them win ties. */
 			if (see_through ? z > t->depth[i] + 1e-4f : z >= t->depth[i])
 				continue;
-			shade(p, a, b, c, w0, w1, w2, see_through, t, x, y, z);
+			shade(p, mt, a, b, c, w0, w1, w2, see_through, t, x, y, z);
 		}
 }
 
@@ -314,10 +372,14 @@ int ffl_render(const ffl_model *model, const ffl_view *view, int w, int h, uint8
 			}
 			for (int v = 0; v < s->nvert; v++) {
 				float q[3] = { s->pos[3 * v] - ctr[0], s->pos[3 * v + 1] - ctr[1], s->pos[3 * v + 2] - ctr[2] };
-				float r[3], n[3];
+				float r[3], n[3], tn[3] = { 0, 0, 0 };
+				const float *sn = s->nrm + 3 * v, *st = s->tan ? s->tan + 3 * v : NULL;
 				for (int k = 0; k < 3; k++) {
-					r[k] = rot[3 * k] * q[0] + rot[3 * k + 1] * q[1] + rot[3 * k + 2] * q[2];
-					n[k] = rot[3 * k] * s->nrm[3 * v] + rot[3 * k + 1] * s->nrm[3 * v + 1] + rot[3 * k + 2] * s->nrm[3 * v + 2];
+					const float *rk = rot + 3 * k;
+					r[k] = rk[0] * q[0] + rk[1] * q[1] + rk[2] * q[2];
+					n[k] = rk[0] * sn[0] + rk[1] * sn[1] + rk[2] * sn[2];
+					if (st)
+						tn[k] = rk[0] * st[0] + rk[1] * st[1] + rk[2] * st[2];
 				}
 				float ze = dist - r[2];              /* distance in front of the eye */
 				if (ze < 1e-3f)
@@ -329,11 +391,20 @@ int ffl_render(const ffl_model *model, const ffl_view *view, int w, int h, uint8
 				sv[v].w = iw;
 				sv[v].u = (s->uv ? s->uv[2 * v] : 0) * iw;
 				sv[v].v = (s->uv ? s->uv[2 * v + 1] : 0) * iw;
-				for (int k = 0; k < 3; k++)
+				float e[3] = { r[0], r[1], r[2] - dist };
+				for (int k = 0; k < 3; k++) {
 					sv[v].n[k] = n[k] * iw;
+					sv[v].t[k] = tn[k] * iw;
+					sv[v].e[k] = e[k] * iw;
+				}
+				/* Shapes without a vertex color light as FFL's (1, 1, 0, 1). */
+				static const uint8_t no_prm[4] = { 255, 255, 0, 255 };
+				const uint8_t *c = s->color ? s->color + 4 * v : no_prm;
+				for (int k = 0; k < 4; k++)
+					sv[v].prm[k] = c[k] / 255.0f * iw;
 			}
 			for (int i = 0; i + 2 < s->nidx; i += 3)
-				draw_tri(p, &sv[s->idx[i]], &sv[s->idx[i + 1]], &sv[s->idx[i + 2]], see_through, &t);
+				draw_tri(p, &MATERIAL[pi], &sv[s->idx[i]], &sv[s->idx[i + 1]], &sv[s->idx[i + 2]], see_through, &t);
 			free(sv);
 		}
 

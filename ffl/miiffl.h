@@ -176,6 +176,8 @@ typedef struct {
 	float *pos;         /* 3 a vertex */
 	float *nrm;         /* 3 a vertex, unit length */
 	float *uv;          /* 2 a vertex, or NULL */
+	float *tan;         /* 3 a vertex, or NULL: the hair's direction, for
+	                       its sheen */
 	uint8_t *color;     /* 4 a vertex, or NULL (a single stored colour is
 	                       spread to every vertex) */
 	uint16_t *idx;

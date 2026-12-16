@@ -380,8 +380,8 @@ void ffl_tex_free(ffl_tex *tex) {
  * A shape part starts with u32 elementPos[6], u32 elementSize[6] (position,
  * normal, texcoord, tangent, colour, index), a bounding box (two float3) and
  * a transform (18 floats). Positions are float3 with 4 bytes of padding;
- * normals 10-10-10-2 signed; texcoords float2; colours 4 bytes; indices
- * u16, elementSize counting indices. */
+ * normals 10-10-10-2 signed; texcoords float2; tangents 8-8-8-8 signed;
+ * colors 4 bytes; indices u16, elementSize counting indices. */
 
 static float snorm10(uint32_t v) {
 	int s = (int) (v & 0x3ff);
@@ -434,7 +434,10 @@ int ffl_res_shape(ffl_res *res, int type, int index, ffl_shape *out) {
 		out->uv = malloc(sizeof(float) * 2 * nv);
 	if (len[4])
 		out->color = malloc(4 * nv);
-	if (!out->pos || !out->nrm || !out->idx || (len[2] && !out->uv) || (len[4] && !out->color)) {
+	if (len[3])
+		out->tan = malloc(sizeof(float) * 3 * nv);
+	if (!out->pos || !out->nrm || !out->idx || (len[2] && !out->uv) || (len[3] && !out->tan) ||
+	    (len[4] && !out->color)) {
 		ffl_shape_free(out);
 		free(d);
 		return FFL_E_MEM;
@@ -463,6 +466,11 @@ int ffl_res_shape(ffl_res *res, int type, int index, ffl_shape *out) {
 			out->uv[2 * v] = ffl_bef(d + pos[2] + 8 * v);
 			out->uv[2 * v + 1] = ffl_bef(d + pos[2] + 8 * v + 4);
 		}
+		if (out->tan)
+			for (int k = 0; k < 3; k++) {
+				float t = (int8_t) d[pos[3] + 4 * v + k] / 127.0f;
+				out->tan[3 * v + k] = t < -1 ? -1 : t;
+			}
 		if (out->color)
 			memcpy(out->color + 4 * v, d + pos[4] + (len[4] == 4 ? 0 : 4 * v), 4);
 	}
@@ -489,6 +497,7 @@ void ffl_shape_free(ffl_shape *shape) {
 	free(shape->pos);
 	free(shape->nrm);
 	free(shape->uv);
+	free(shape->tan);
 	free(shape->color);
 	free(shape->idx);
 	memset(shape, 0, sizeof(*shape));
