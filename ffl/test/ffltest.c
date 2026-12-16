@@ -377,6 +377,29 @@ static void test_model(void) {
 	ffl_view v = { 30, -10, 15, 1, 1 };
 	memset(px, 0, 96 * 96 * 4);
 	CHECK(ffl_render(&m, &v, 96, 96, px) == FFL_OK);
+
+	/* The skin texture is half the face, mapped from 0 to 2 across it: the
+	 * make-up's gradient must come out mirrored, not clamped. */
+	ffl_part *fl = &m.part[FFL_PART_FACELINE];
+	for (int i = 0; i < fl->shape.nvert; i++)
+		fl->shape.uv[2 * i] *= 2;
+	for (int i = 0; i < FFL_PART_COUNT; i++)
+		m.part[i].present &= i == FFL_PART_FACELINE;
+	ffl_view face = { 0, 0, 15, 1, 1 };
+	memset(px, 0, 96 * 96 * 4);
+	CHECK(ffl_render(&m, &face, 96, 96, px) == FFL_OK);
+	int worst = 0, pairs = 0;
+	for (int y = 0; y < 96; y++)
+		for (int x = 0; x < 48; x++) {
+			const uint8_t *a = px + 4 * (y * 96 + x), *b = px + 4 * (y * 96 + 95 - x);
+			if (a[3] < 255 || b[3] < 255)
+				continue;
+			pairs++;
+			if (abs(a[0] - b[0]) > worst)
+				worst = abs(a[0] - b[0]);
+		}
+	printf("  skin mirrored: %d pixel pairs, red differs by %d at most\n", pairs, worst);
+	CHECK(pairs > 500 && worst < 16);
 	free(px);
 
 	for (int e = 0; e < FFL_EXPR_COUNT; e++) {

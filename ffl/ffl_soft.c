@@ -189,8 +189,10 @@ static void shade(const ffl_part *p, const svert *a, const svert *b, const svert
 	float light = AMBIENT + DIFFUSE * (d > 0 ? d : 0);
 
 	float tx[4] = { 1, 1, 1, 1 }, s[4];
+	/* Mirrored, as FFL samples: the skin and glass textures are half of
+	 * the face, mapped from 0 to 2 across it. */
 	if (p->tex)
-		ffl_sample(p->tex, u, v, p->mode == 4 ? FFL_WRAP_MIRROR : FFL_WRAP_CLAMP, tx);
+		ffl_sample(p->tex, u, v, FFL_WRAP_MIRROR, tx);
 	ffl_modulate(p->mode, (const float (*)[3]) p->color, tx, s);
 	size_t i = (size_t) y * t->w + x;
 	float *o = t->rgba + 4 * i;
