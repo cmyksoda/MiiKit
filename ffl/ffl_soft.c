@@ -64,7 +64,7 @@ void ffl_modulate(int mode, const float col[3][3], const float t[4], float out[4
 		out[3] = t[3];
 		break;
 	case 3:     /* one colour, red as its alpha */
-		out[0] = col[0][0] * t[0], out[1] = col[0][1] * t[0], out[2] = col[0][2] * t[0];
+		out[0] = col[0][0], out[1] = col[0][1], out[2] = col[0][2];
 		out[3] = t[0];
 		break;
 	case 4:     /* one colour shaded by green, red as its alpha */

@@ -314,6 +314,14 @@ static void test_charinfo(void) {
 	CHECK(ffl_charinfo_check(&ci, &field) == FFL_E_RANGE && field && !strcmp(field, "hair_type"));
 }
 
+/* FFL's alpha mode keeps its color whole: the texture is only the alpha. */
+static void test_modulate(void) {
+	const float col[3][3] = { { .5f, .25f, 1 }, { 0, 0, 0 }, { 0, 0, 0 } }, t[4] = { .5f, 0, 0, 1 };
+	float out[4];
+	ffl_modulate(3, col, t, out);
+	CHECK(out[0] == .5f && out[1] == .25f && out[2] == 1 && out[3] == .5f);
+}
+
 /* ---- A model and a render ------------------------------------------------------- */
 
 static void test_model(void) {
@@ -421,6 +429,7 @@ int main(void) {
 	test_detile();
 	test_res();
 	test_charinfo();
+	test_modulate();
 	test_model();
 	if (failures) {
 		printf("%d check(s) failed\n", failures);
