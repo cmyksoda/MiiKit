@@ -1,6 +1,6 @@
 # MiiKit
 
-MiiKit is a C library for Wii homebrew that reads, changes and draws Miis, as the Wii's own Mii library (RFL) does for games. It draws a Mii with GX from the Wii's own face models and bodies, which it can read straight from the NAND, so an app doesn't need anything on the SD card first. [MiiKit Demo](https://github.com/cmyksoda/MiiKit-Demo) uses it to show every Mii on a Wii in 3D.
+MiiKit is a C library for Wii and Wii U homebrew that reads, changes and draws Miis, as the consoles' own Mii libraries (RFL on the Wii, FFL on the Wii U) do for games. On the Wii it draws a Mii with GX from the Wii's own face models and bodies, which it can read straight from the NAND, so an app doesn't need anything on the SD card first. For the Wii U, `ffl/` draws Miis as FFL does, from the user's own `FFLResHigh.dat`. [MiiKit Demo](https://github.com/cmyksoda/MiiKit-Demo) uses it to show every Mii on a Wii in 3D.
 
 ![Twelve Miis standing in two rows, drawn by MiiKit in MiiKit Demo](images/line-up.png)
 
@@ -17,7 +17,7 @@ MiiKit started as sdk/mii in [hbc-reborn](https://github.com/Monsterray/hbc-rebo
 | `miibody.c` | The Mii Channel's own bodies, skinned on the GPU, with their animations |
 | `miifx.c` | The Mii Channel's particle effects |
 | `miinand.c` | Reads the face models and bodies from the Wii's NAND |
-| `ffl/` | Experimental, on `dev/jaxi-ffl`: draws Miis as the Wii U and 3DS do, from the user's own `FFLResHigh.dat`. See [docs/ffl.md](docs/ffl.md) |
+| `ffl/` | Experimental: reads Wii U and 3DS Miis and draws Miis as the Wii U does, from the user's own `FFLResHigh.dat`. It draws on the CPU for now, and hasn't been run on a Wii U itself yet. See [docs/ffl.md](docs/ffl.md) |
 
 Copy the files you need into your project. [example/](example) is a whole program that uses `mii.c`.
 
@@ -26,6 +26,7 @@ Copy the files you need into your project. [example/](example) is a whole progra
 - Compile the files as C, and link with `-lwiiuse -lbte -logc -lm`, in that order.
 - MiiKit builds with devkitPro's libogc 3 and with libogc2.
 - With `-DMII_NO_OGC`, everything but the drawing builds on a PC, for tools and tests.
+- `ffl/` is plain C with zlib and needs neither libogc nor wut. `make -C ffl test` builds and checks it on a PC.
 
 ## Reading Miis
 
@@ -88,6 +89,7 @@ Animations, effects, crowds of Miis and the rest are in [docs/drawing.md](docs/d
 
 - **sdk/mii**, by the hbc-reborn developers: all of MiiKit but the NAND loader
 - **The NAND loader** (`miinand.c`), by cmyksoda
+- **The FFL renderer** (`ffl/`), by cmyksoda, from aboood40091's [FFL decompilation](https://github.com/aboood40091/ffl) and [FFL-Testing](https://github.com/aboood40091/FFL-Testing), and AboodXD's FFLResource.py
 - The CC0 decompilations of RFL, for the numbers the heads are drawn with ([mii-rendering.md](https://github.com/Monsterray/hbc-reborn/blob/master/docs/research/mii-rendering.md) in hbc-reborn lists the sources)
 
 ## License

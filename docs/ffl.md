@@ -1,6 +1,6 @@
 # FFL: drawing Miis as the Wii U and 3DS do
 
-`ffl/` is an experiment on the `dev/jaxi-ffl` branch: a renderer for the Wii U's face library, FFL, written in plain C so the same files build for the Wii, the Wii U and a PC. The goal is for MiiKit to draw Miis for both sides: RFL's look on the Wii (`miidraw.c`) and FFL's look from a Wii U Mii or a Wii Mii.
+`ffl/` is an experiment: a renderer for the Wii U's face library, FFL, written in plain C so the same files build for the Wii, the Wii U and a PC. The goal is for MiiKit to draw Miis for both sides: RFL's look on the Wii (`miidraw.c`) and FFL's look from a Wii U Mii or a Wii Mii.
 
 It reads the user's own `FFLResHigh.dat`, converts a Mii to FFL's character info, places the head's shapes the way FFL does, composites the face and skin textures, and draws the result on the CPU into RGBA pixels, lit the way Mii Maker lights Miis.
 
