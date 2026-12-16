@@ -410,6 +410,37 @@ static void test_model(void) {
 	CHECK(pairs > 500 && worst < 16);
 	free(px);
 
+	/* A scene: the head moved by a matrix, and a green mesh in front of its
+	 * right half, sharing the depth buffer. */
+	ffl_model_free(&m);
+	CHECK(ffl_model_build(res, &ci, 0, 64, &m) == FFL_OK);
+	px = calloc(96 * 96, 4);
+	ffl_camera cam = { { 0, 10, 0 }, 200, 30 * 3.14159265f / 180, { 1, 0, 0, 0, 1, 0, 0, 0, 1 }, 60 };
+	const float moved[3][4] = { { 1, 0, 0, 10 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 } };
+	double cx[2] = { 0, 0 };
+	for (int k = 0; k < 2; k++) {
+		int n = 0;
+		memset(px, 0, 96 * 96 * 4);
+		CHECK(ffl_draw_scene(&m, k ? moved : NULL, NULL, 0, &cam, 0, 96, 96, px) == FFL_OK);
+		for (int i = 0; i < 96 * 96; i++)
+			if (px[4 * i + 3] == 255)
+				cx[k] += i % 96, n++;
+		cx[k] /= n ? n : 1;
+	}
+	printf("  scene: the head's middle at x %.1f, moved 10 units to %.1f\n", cx[0], cx[1]);
+	CHECK(cx[1] - cx[0] > 4);
+	static const float qp[12] = { 0, -20, 20, 30, -20, 20, 30, 40, 20, 0, 40, 20 };
+	static const float qn[12] = { 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1 };
+	static const uint16_t qt[6] = { 0, 1, 2, 0, 2, 3 };
+	ffl_mesh green = { 4, 2, qp, qn, qt, { 0, 1, 0 }, 0 };
+	memset(px, 0, 96 * 96 * 4);
+	CHECK(ffl_draw_scene(&m, NULL, &green, 1, &cam, 1, 96, 96, px) == FFL_OK);
+	const uint8_t *right = px + 4 * (48 * 96 + 56), *left = px + 4 * (48 * 96 + 36);
+	printf("  scene: right of the middle %d,%d,%d, left %d,%d,%d\n", right[0], right[1], right[2], left[0], left[1],
+		left[2]);
+	CHECK(right[1] > right[0] + 60 && left[0] > left[1]);
+	free(px);
+
 	for (int e = 0; e < FFL_EXPR_COUNT; e++) {
 		ffl_model m2;
 		r = ffl_model_build(res, &ci, e, 64, &m2);

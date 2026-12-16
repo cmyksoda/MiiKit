@@ -17,7 +17,8 @@ It was first run against a real `FFLResHigh.dat` on December 16, 2026, drawing f
 - **Shapes**: positions, 10-10-10 normals, texture coordinates, colors, indices, bounding box and transform.
 - **Building a Mii**: hair, forehead and cap placed at the face's hair position and mirrored for a flipped part, the nose and glasses scaled and moved from the face center, beards as shapes or drawn on the skin, all 19 expressions, and FFL's colors.
 - **The face texture**: eyes, eyebrows, mouth, mustache and mole placed, rotated and colored with FFL's numbers, in FFL's two passes.
-- **Drawing**: a z-buffered, 2x2 supersampled CPU renderer with perspective-correct textures, FFL's culling, opaque parts first and see-through ones blended over them. Textures are sampled mirrored, as FFL samples them, so the skin texture (half the face) covers the whole face. The camera turns and frames the whole head or just the face.
+- **Drawing**: a z-buffered, 2x2 supersampled CPU renderer (one sample a pixel with `ffl_view.fast`, for a quick draft) with perspective-correct textures, FFL's culling, opaque parts first and see-through ones blended over them. Textures are sampled mirrored, as FFL samples them, so the skin texture (half the face) covers the whole face. The camera turns and frames the whole head or just the face.
+- **Busts** (`fflbust.h`): the head on the Mii Channel's body from MiiKit's `miibody.c`, posed, and sized by the Mii's height and build. Body and head share one depth buffer, so long hair falls behind the shoulders. FFL's heads have the Wii's size and origin, so the head sits on the head bone where `miidraw.c` puts a Wii head. The shirt is the favorite color and the trousers are gray, lit with FFL-Testing's body materials. The checks cover the shared depth buffer and moving the head; the bust itself was checked with the Mii Channel's own body files.
 
 The checks run under AddressSanitizer and UndefinedBehaviorSanitizer without a complaint.
 
@@ -33,7 +34,8 @@ The checks run under AddressSanitizer and UndefinedBehaviorSanitizer without a c
 
 - **A GPU path.** There's no GX (Wii) or GX2 (Wii U) drawing yet, only the CPU renderer. The model it builds (placed shapes, textures, modes and colors) is meant to be handed to `miidraw.c` on the Wii, or to a GX2 shader on the Wii U, next.
 - **Hats.** FFL's second hair model (hair 2, cap 2, forehead 2), used under hats, isn't wired up.
-- **The sRGB color set** and the body, height and build.
+- **The sRGB color set.**
+- **The Wii U's own body models.** Busts use the Mii Channel's body from the Wii side.
 
 ### Not yet seen next to Mii Maker
 
@@ -71,6 +73,19 @@ ffl_model_free(&model);
 ffl_res_close(res);
 ```
 
+For head and shoulders, add `ffl_bust.c` and MiiKit's `mii.c`, `miidraw.c` and `miibody.c` (with `-DMII_NO_OGC` away from the Wii), and give it one of the Mii Channel's bodies:
+
+```c
+#include "fflbust.h"
+
+mii_body body;
+mii_pose pose = { 0 };
+mii_body_load(&body, "sd:/mii/maleBody.brres");   /* or mii_bodies_load_nand() on the Wii */
+pose.anim = 1 + mii_body_anim(&body, "bodyWait");
+ffl_render_bust(&model, &body, &pose, 0, 192, 192, px);
+mii_body_free(&body);
+```
+
 Every call returns `FFL_OK` (0) or a negative error; `ffl_strerror()` says what it means. `ffl_res_open()` takes a read callback for reading from the NAND or a disc, so the 20-odd MB file never has to be in memory.
 
 ## On a PC
@@ -80,6 +95,7 @@ make -C ffl test
 make -C ffl fflrender
 ./ffl/fflrender FFLResHigh.dat my.mii mii.png 512 1        # smiling
 ./ffl/fflrender FFLResHigh.dat --face my.mii face.png       # the face texture alone
+./ffl/fflrender FFLResHigh.dat --bust maleBody.brres my.mii bust.png 256   # head and shoulders
 ./ffl/fflrender FFLResHigh.dat --tex eye 0 eye0.png         # one texture, to check the detiling
 ```
 

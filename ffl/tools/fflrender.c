@@ -5,6 +5,7 @@
  *   fflrender FFLResHigh.dat mii-file out.png [size] [expression] [yaw]
  *   fflrender FFLResHigh.dat --tex TYPE INDEX out.png
  *   fflrender FFLResHigh.dat --face mii-file out.png   (face texture only)
+ *   fflrender FFLResHigh.dat --bust maleBody.brres mii-file out.png [size] [expression] [fast]
  *
  * mii-file: 74 bytes for a Wii Mii (.mii, .rcd's records, mii_pack's), or
  * 0x5C bytes or more for a Wii U / 3DS Mii (.ffsd, .cfsd, .3dsmii, little-
@@ -16,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zlib.h>
-#include "miiffl.h"
+#include "fflbust.h"
 
 static int write_png(const char *path, int w, int h, const uint8_t *rgba) {
 	size_t rawn = (size_t) h * (w * 4 + 1);
@@ -93,7 +94,9 @@ int main(int argc, char **argv) {
 	if (argc < 4) {
 		fprintf(stderr, "usage: %s FFLResHigh.dat [--be] mii-file out.png [size] [expression] [yaw]\n"
 			"       %s FFLResHigh.dat --tex TYPE INDEX out.png\n"
-			"       %s FFLResHigh.dat --face [--be] mii-file out.png\n", argv[0], argv[0], argv[0]);
+			"       %s FFLResHigh.dat --face [--be] mii-file out.png\n"
+			"       %s FFLResHigh.dat --bust body.brres [--be] mii-file out.png [size] [expression] [fast]\n",
+			argv[0], argv[0], argv[0], argv[0]);
 		return 2;
 	}
 	if ((r = ffl_res_open_file(&res, argv[1]))) {
@@ -124,8 +127,11 @@ int main(int argc, char **argv) {
 	}
 
 	int a = 2, face_only = 0, be = 0;
+	const char *body_path = NULL;
 	if (!strcmp(argv[a], "--face"))
 		face_only = 1, a++;
+	else if (!strcmp(argv[a], "--bust") && argc > a + 1)
+		body_path = argv[a + 1], a += 2;
 	if (a < argc && !strcmp(argv[a], "--be"))
 		be = 1, a++;
 	if (argc < a + 2)
@@ -136,7 +142,7 @@ int main(int argc, char **argv) {
 	const char *out = argv[a + 1];
 	int size = argc > a + 2 ? atoi(argv[a + 2]) : 512;
 	int expr = argc > a + 3 ? atoi(argv[a + 3]) : 0;
-	float yaw = argc > a + 4 ? (float) atof(argv[a + 4]) : 0;
+	float yaw = argc > a + 4 ? (float) atof(argv[a + 4]) : 0;   /* with --bust: fast */
 	if (size < 16 || size > 4096 || expr < 0 || expr >= FFL_EXPR_COUNT)
 		return 2;
 
@@ -147,6 +153,18 @@ int main(int argc, char **argv) {
 	}
 	if (face_only) {
 		r = write_png(out, m.mask.width, m.mask.height, m.mask.rgba);
+	} else if (body_path) {
+		mii_body body;
+		uint8_t *px = calloc((size_t) size * size, 4);
+		if (mii_body_load(&body, body_path) != MII_OK) {
+			fprintf(stderr, "%s: not a body this reads\n", body_path);
+			return 1;
+		}
+		r = px ? ffl_render_bust(&m, &body, NULL, yaw != 0, size, size, px) : FFL_E_MEM;
+		if (!r)
+			r = write_png(out, size, size, px);
+		free(px);
+		mii_body_free(&body);
 	} else {
 		uint8_t *px = calloc((size_t) size * size, 4);
 		ffl_view v = { yaw, 0, 15, 1, 0, 0 };
