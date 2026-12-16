@@ -149,7 +149,7 @@ int main(int argc, char **argv) {
 		r = write_png(out, m.mask.width, m.mask.height, m.mask.rgba);
 	} else {
 		uint8_t *px = calloc((size_t) size * size, 4);
-		ffl_view v = { yaw, 0, 15, 1, 0 };
+		ffl_view v = { yaw, 0, 15, 1, 0, 0 };
 		r = px ? ffl_render(&m, &v, size, size, px) : FFL_E_MEM;
 		if (!r)
 			r = write_png(out, size, size, px);

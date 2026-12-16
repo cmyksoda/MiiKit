@@ -382,7 +382,7 @@ static void test_model(void) {
 		fwrite(px, 4, 96 * 96, f);
 		fclose(f);
 	}
-	ffl_view v = { 30, -10, 15, 1, 1 };
+	ffl_view v = { 30, -10, 15, 1, 1, 0 };
 	memset(px, 0, 96 * 96 * 4);
 	CHECK(ffl_render(&m, &v, 96, 96, px) == FFL_OK);
 
@@ -393,7 +393,7 @@ static void test_model(void) {
 		fl->shape.uv[2 * i] *= 2;
 	for (int i = 0; i < FFL_PART_COUNT; i++)
 		m.part[i].present &= i == FFL_PART_FACELINE;
-	ffl_view face = { 0, 0, 15, 1, 1 };
+	ffl_view face = { 0, 0, 15, 1, 1, 0 };
 	memset(px, 0, 96 * 96 * 4);
 	CHECK(ffl_render(&m, &face, 96, 96, px) == FFL_OK);
 	int worst = 0, pairs = 0;
