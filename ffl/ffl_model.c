@@ -1,7 +1,7 @@
 /*
  * ffl_model.c - one Mii, built as FFL builds it: shapes placed, the skin
  * texture and the face (mask) texture composited, each part given its
- * colours. CC0 1.0; see miiffl.h.
+ * colors. CC0 1.0; see miiffl.h.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +11,7 @@
 
 #define PI_F 3.14159265358979f
 
-/* ---- Colours (FFL's normal ones, not the sRGB set) --------------------------- */
+/* ---- Colors (FFL's normal ones, not the sRGB set) --------------------------- */
 
 static const float FACELINE[6][3] = {
 	{ 1, .827f, .678f }, { 1, .714f, .420f }, { .870f, .475f, .259f },
@@ -289,7 +289,7 @@ static int build_mask(ffl_res *res, const ffl_charinfo *ci, const expr_info *x, 
 		r = FFL_E_MEM;
 		goto done;
 	}
-	/* Colour first, earlier parts keeping their place; then the alpha
+	/* Color first, earlier parts keeping their place; then the alpha
 	 * redrawn on its own from nothing. */
 	for (int i = 0; i < np; i++)
 		draw_mask_part(&c, &parts[i], FFL_BLEND_MASK_RGB);
@@ -315,7 +315,7 @@ done:
 }
 
 /* ---- The skin texture ------------------------------------------------------------
- * The skin colour, with make-up, then wrinkles, then a beard drawn on the
+ * The skin color, with makeup, then wrinkles, then a beard drawn on the
  * skin, each stretched over all of it. */
 
 static int build_faceline(ffl_res *res, const ffl_charinfo *ci, int tres, ffl_tex *out) {

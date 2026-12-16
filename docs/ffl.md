@@ -10,13 +10,13 @@ It was first run against a real `FFLResHigh.dat` on December 16, 2026, drawing f
 
 ### Works (checked by `ffl/test`)
 
-- **Wii Miis to FFL** (`ffl_charinfo_from_rfl`): the same part numbers, the Wii's face feature split into wrinkles and make-up as FFL splits it, and the newer vertical scales at 3.
+- **Wii Miis to FFL** (`ffl_charinfo_from_rfl`): the same part numbers, the Wii's face feature split into wrinkles and makeup as FFL splits it, and the newer vertical scales at 3.
 - **Wii U and 3DS Miis to FFL** (`ffl_charinfo_from_ver3`): `.ffsd`, `.cfsd`, `.3dsmii` and QR data (little-endian), and records straight from `FFL_ODB.dat` (big-endian). For 5,000 random Wii Miis, converting them directly and converting them through GodModeU's separately written Ver3 packer gave identical results.
 - **Reading the resource**: the header, the parts tables, parts stored as is or packed with zlib, and a corrupted part reported as an error rather than a crash.
 - **GX2 detiling**: 2D thin1 and 1D thin1, at 8, 16 and 32 bits a pixel. Every pixel lands on its own bytes inside the surface at many sizes, and a few addresses were worked out by hand.
-- **Shapes**: positions, 10-10-10 normals, texture coordinates, colours, indices, bounding box and transform.
-- **Building a Mii**: hair, forehead and cap placed at the face's hair position and mirrored for a flipped parting, the nose and glasses scaled and moved from the face centre, beards as shapes or drawn on the skin, all 19 expressions, and FFL's colours.
-- **The face texture**: eyes, eyebrows, mouth, mustache and mole placed, rotated and coloured with FFL's numbers, in FFL's two passes.
+- **Shapes**: positions, 10-10-10 normals, texture coordinates, colors, indices, bounding box and transform.
+- **Building a Mii**: hair, forehead and cap placed at the face's hair position and mirrored for a flipped part, the nose and glasses scaled and moved from the face center, beards as shapes or drawn on the skin, all 19 expressions, and FFL's colors.
+- **The face texture**: eyes, eyebrows, mouth, mustache and mole placed, rotated and colored with FFL's numbers, in FFL's two passes.
 - **Drawing**: a z-buffered, 2x2 supersampled CPU renderer with perspective-correct textures, FFL's culling, opaque parts first and see-through ones blended over them. Textures are sampled mirrored, as FFL samples them, so the skin texture (half the face) covers the whole face. The camera turns and frames the whole head or just the face.
 
 The checks run under AddressSanitizer and UndefinedBehaviorSanitizer without a complaint.
@@ -31,9 +31,9 @@ The checks run under AddressSanitizer and UndefinedBehaviorSanitizer without a c
 
 ### Not done yet
 
-- **A GPU path.** There's no GX (Wii) or GX2 (Wii U) drawing yet, only the CPU renderer. The model it builds (placed shapes, textures, modes and colours) is meant to be handed to `miidraw.c` on the Wii, or to a GX2 shader on the Wii U, next.
+- **A GPU path.** There's no GX (Wii) or GX2 (Wii U) drawing yet, only the CPU renderer. The model it builds (placed shapes, textures, modes and colors) is meant to be handed to `miidraw.c` on the Wii, or to a GX2 shader on the Wii U, next.
 - **Hats.** FFL's second hair model (hair 2, cap 2, forehead 2), used under hats, isn't wired up.
-- **The sRGB colour set** and the body, height and build.
+- **The sRGB color set** and the body, height and build.
 
 ### Guesses to check against a real `FFLResHigh.dat`
 
@@ -92,5 +92,5 @@ make -C ffl fflrender
 
 - The layout of FFLResHigh.dat was learned from AboodXD's FFLResource.py.
 - The GX2 detiling is AMD's addrlib method, with ninTexUtils (AboodXD) read as a reference.
-- FFL's numbers, colours and steps were taken from reading the FFL decompilation ([aboood40091/ffl](https://github.com/aboood40091/ffl)).
+- FFL's numbers, colors and steps were taken from reading the FFL decompilation ([aboood40091/ffl](https://github.com/aboood40091/ffl)).
 - The light and materials are those of Nintendo's sample shader for FFL, as [aboood40091/FFL-Testing](https://github.com/aboood40091/FFL-Testing) ports it.

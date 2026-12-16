@@ -378,7 +378,7 @@ void ffl_tex_free(ffl_tex *tex) {
 
 /* ---- Shapes -------------------------------------------------------------------
  * A shape part starts with u32 elementPos[6], u32 elementSize[6] (position,
- * normal, texcoord, tangent, colour, index), a bounding box (two float3) and
+ * normal, texcoord, tangent, color, index), a bounding box (two float3) and
  * a transform (18 floats). Positions are float3 with 4 bytes of padding;
  * normals 10-10-10-2 signed; texcoords float2; tangents 8-8-8-8 signed;
  * colors 4 bytes; indices u16, elementSize counting indices. */

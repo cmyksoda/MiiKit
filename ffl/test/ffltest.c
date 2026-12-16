@@ -162,7 +162,7 @@ static void add_rect(buf *b, int type, int index, float x0, float y0, float x1, 
 }
 
 static void fill_eye(int x, int y, uint8_t *p) {
-	/* RGBA: red channel a ring (the eye's colour R slot), green the white,
+	/* RGBA: red channel a ring (the eye's color R slot), green the white,
 	 * blue the iris; alpha inside a circle. */
 	float dx = (x + 0.5f) / 16 - 1, dy = (y + 0.5f) / 16 - 1, r = sqrtf(dx * dx + dy * dy);
 	p[0] = 0;
@@ -198,7 +198,7 @@ static buf make_res(void) {
 	add_tex(&b, FFL_TEX_NOSELINE, 3, 16, 16, 1, fill_line, 1);
 	add_tex(&b, FFL_TEX_GLASS, 1, 64, 32, 1, fill_line, 1);
 
-	/* Faceline: hair at (0, 30, 0), face centre (0, 10, 5), beard (0, -5, 0). */
+	/* Faceline: hair at (0, 30, 0), face center (0, 10, 5), beard (0, -5, 0). */
 	float fx[18] = { 0, 30, 0, 0, 10, 5, 0, -5, 0 };
 	add_rect(&b, FFL_SHAPE_FACELINE, 0, -16, -12, 16, 32, 0, fx, 1);
 	add_rect(&b, FFL_SHAPE_MASK, 0, -16, -12, 16, 32, 0.5f, NULL, 1);
@@ -280,12 +280,12 @@ static void test_charinfo(void) {
 	ffl_charinfo_from_rfl(raw, &ci);
 	CHECK(ci.face_line == 0 && ci.face_makeup == 9);
 
-	/* A Wii U Mii, written by hand: eye type 33, colour 4, scale 6,
-	 * scale y 2, rotate 5, x 7, y 12; hair 99, colour 7, flipped. */
+	/* A Wii U Mii, written by hand: eye type 33, color 4, scale 6,
+	 * scale y 2, rotate 5, x 7, y 12; hair 99, color 7, flipped. */
 	uint8_t r[FFL_VER3_SIZE] = { 0 }, be[FFL_VER3_SIZE];
 	r[0x18] = 1 | 3 << 1;           /* female, March */
-	r[0x30] = 5 << 1 | 2 << 5;      /* face 5, colour 2 */
-	r[0x31] = 4 | 7 << 4;           /* wrinkles 4, make-up 7 */
+	r[0x30] = 5 << 1 | 2 << 5;      /* face 5, color 2 */
+	r[0x31] = 4 | 7 << 4;           /* wrinkles 4, makeup 7 */
 	r[0x32] = 99;
 	r[0x33] = 7 | 1 << 3;
 	uint32_t e = 33 | 4 << 6 | 6 << 9 | 2 << 13 | 5 << 16 | 7 << 21 | 12u << 25;
@@ -347,11 +347,11 @@ static void test_model(void) {
 	}
 	CHECK(m.part[FFL_PART_FACELINE].present && m.part[FFL_PART_HAIR].present && m.part[FFL_PART_GLASS].present);
 	CHECK(!m.part[FFL_PART_CAP].present && !m.part[FFL_PART_BEARD].present);
-	/* Hair moved to the face's hair position; nose to the face centre. */
+	/* Hair moved to the face's hair position; nose to the face center. */
 	CHECK(fabsf(m.part[FFL_PART_HAIR].shape.bbox[1] - 24) < 1e-4f);
 	CHECK(fabsf(m.part[FFL_PART_NOSE].shape.bbox[2] - (5 + 3 * 0.4f)) < 1e-4f);
 	CHECK(m.bbox[4] >= 44 - 1e-4f);
-	/* The skin: the skin colour under the make-up's gradient. */
+	/* The skin: the skin color under the makeup's gradient. */
 	CHECK(m.faceline.width == 64 && m.faceline.height == 128 && m.faceline.rgba[3] == 255);
 	/* The face texture: something drawn, and empty corners. */
 	int drawn = 0;
@@ -372,10 +372,10 @@ static void test_model(void) {
 	int cover = 0, hair = 0;
 	for (int i = 0; i < 96 * 96; i++) {
 		cover += px[4 * i + 3] > 0;
-		/* hair colour 3 is (.486, .227, .078), lit */
+		/* hair color 3 is (.486, .227, .078), lit */
 		hair += px[4 * i + 3] == 255 && px[4 * i] > px[4 * i + 1] + 30 && px[4 * i + 2] < 60;
 	}
-	printf("  render: %d of %d pixels covered, %d hair-coloured\n", cover, 96 * 96, hair);
+	printf("  render: %d of %d pixels covered, %d hair-colored\n", cover, 96 * 96, hair);
 	CHECK(cover > 96 * 96 / 6 && hair > 50);
 	FILE *f = fopen("ffltest-render.raw", "wb");
 	if (f) {
@@ -387,7 +387,7 @@ static void test_model(void) {
 	CHECK(ffl_render(&m, &v, 96, 96, px) == FFL_OK);
 
 	/* The skin texture is half the face, mapped from 0 to 2 across it: the
-	 * make-up's gradient must come out mirrored, not clamped. */
+	 * makeup's gradient must come out mirrored, not clamped. */
 	ffl_part *fl = &m.part[FFL_PART_FACELINE];
 	for (int i = 0; i < fl->shape.nvert; i++)
 		fl->shape.uv[2 * i] *= 2;

@@ -24,7 +24,7 @@
  * Building: C99, with zlib (-lz). No libogc or wut: it reads bytes and
  * writes pixels, so the same files build for the Wii, the Wii U and a PC.
  *
- * Licence: CC0 1.0, like the rest of MiiKit. All of it was written here:
+ * License: CC0 1.0, like the rest of MiiKit. All of it was written here:
  * the GX2 detiling is AMD addrlib's method (ninTexUtils' port was read as
  * a reference, none of its code copied), the resource layout was learned
  * from AboodXD's FFLResource.py, and the numbers and steps of FFL itself
@@ -121,7 +121,7 @@ int ffl_charinfo_check(const ffl_charinfo *ci, const char **field);
 
 /* A Wii Mii (RFLCharData, 74 bytes, as mii.h's mii_pack makes it), the way
  * FFL converts one: the same part numbers, the Wii's face feature split
- * into wrinkles and make-up, and the newer vertical scales at 3. */
+ * into wrinkles and makeup, and the newer vertical scales at 3. */
 int ffl_charinfo_from_rfl(const uint8_t raw[74], ffl_charinfo *ci);
 
 /* A Wii U or 3DS Mii: at least 0x5C bytes of Ver3StoreData. little_endian
@@ -178,12 +178,12 @@ typedef struct {
 	float *uv;          /* 2 a vertex, or NULL */
 	float *tan;         /* 3 a vertex, or NULL: the hair's direction, for
 	                       its sheen */
-	uint8_t *color;     /* 4 a vertex, or NULL (a single stored colour is
+	uint8_t *color;     /* 4 a vertex, or NULL (a single stored color is
 	                       spread to every vertex) */
 	uint16_t *idx;
 	float bbox[6];      /* min xyz, max xyz */
 	float xform[18];    /* hair 1: six points; faceline: hair, face
-	                       centre, beard positions (9 floats) */
+	                       center, beard positions (9 floats) */
 } ffl_shape;
 int ffl_res_shape(ffl_res *res, int type, int index, ffl_shape *out);
 void ffl_shape_free(ffl_shape *shape);
@@ -214,7 +214,7 @@ typedef struct {
 	ffl_shape shape;    /* placed: scaled, flipped and moved as FFL does */
 	int present;
 	int mode;           /* FFL's modulate mode, 0-5 */
-	float color[3][3];  /* its colours (R, G, B slots), 0-1 */
+	float color[3][3];  /* its colors (R, G, B slots), 0-1 */
 	const ffl_tex *tex; /* points into the model, or NULL */
 	int cull;           /* 0 none, 1 back, 2 front */
 } ffl_part;

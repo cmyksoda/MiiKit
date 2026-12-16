@@ -67,7 +67,7 @@ static unsigned bits(const uint8_t *raw, int word, int shift, int n) {
 	return w >> shift & ((1u << n) - 1);
 }
 
-/* The Wii's one face feature, as FFL splits it: {wrinkles, make-up}. */
+/* The Wii's one face feature, as FFL splits it: {wrinkles, makeup}. */
 static const uint8_t rfl_feature[12][2] = {
 	{ 0, 0 }, { 0, 1 }, { 0, 6 }, { 0, 9 }, { 5, 0 }, { 2, 0 },
 	{ 3, 0 }, { 7, 0 }, { 8, 0 }, { 0, 10 }, { 9, 0 }, { 11, 0 },

@@ -16,7 +16,7 @@ static float clamp01(float f) {
 }
 
 /* ---- Sampling ----------------------------------------------------------------
- * Bilinear, texel centres at half steps, as the GPU samples. */
+ * Bilinear, texel centers at half steps, as the GPU samples. */
 
 static int wrap_coord(int i, int n, int wrap) {
 	if (wrap == FFL_WRAP_MIRROR) {
@@ -49,29 +49,29 @@ void ffl_sample(const ffl_tex *t, float u, float v, int wrap, float out[4]) {
 	}
 }
 
-/* FFL's modulate modes. col holds the R, G and B colour slots. */
+/* FFL's modulate modes. col holds the R, G and B color slots. */
 void ffl_modulate(int mode, const float col[3][3], const float t[4], float out[4]) {
 	switch (mode) {
-	case 0:     /* a colour */
+	case 0:     /* a color */
 		out[0] = col[0][0], out[1] = col[0][1], out[2] = col[0][2], out[3] = 1;
 		break;
 	case 1:     /* the texture as is */
 		out[0] = t[0], out[1] = t[1], out[2] = t[2], out[3] = t[3];
 		break;
-	case 2:     /* three colours mixed by the texture's channels */
+	case 2:     /* three colors mixed by the texture's channels */
 		for (int c = 0; c < 3; c++)
 			out[c] = col[0][c] * t[0] + col[1][c] * t[1] + col[2][c] * t[2];
 		out[3] = t[3];
 		break;
-	case 3:     /* one colour, red as its alpha */
+	case 3:     /* one color, red as its alpha */
 		out[0] = col[0][0], out[1] = col[0][1], out[2] = col[0][2];
 		out[3] = t[0];
 		break;
-	case 4:     /* one colour shaded by green, red as its alpha */
+	case 4:     /* one color shaded by green, red as its alpha */
 		out[0] = col[0][0] * t[1], out[1] = col[0][1] * t[1], out[2] = col[0][2] * t[1];
 		out[3] = t[0];
 		break;
-	default:    /* 5: one colour shaded by red, opaque */
+	default:    /* 5: one color shaded by red, opaque */
 		out[0] = col[0][0] * t[0], out[1] = col[0][1] * t[0], out[2] = col[0][2] * t[0];
 		out[3] = 1;
 		break;
@@ -154,7 +154,7 @@ void ffl_canvas_full(ffl_canvas *c, const ffl_tex *tex, int mode, const float co
 }
 
 /* ---- 3D --------------------------------------------------------------------------
- * A plain perspective rasteriser: z-buffer, perspective-correct texture
+ * A plain perspective rasterizer: z-buffer, perspective-correct texture
  * coordinates, back or front faces culled as FFL culls them, opaque parts
  * first and the see-through ones blended over them, all lit by FFL's
  * sample shader, as Mii Maker lights Miis. */
