@@ -35,11 +35,10 @@ The checks run under AddressSanitizer and UndefinedBehaviorSanitizer without a c
 - **Hats.** FFL's second hair model (hair 2, cap 2, forehead 2), used under hats, isn't wired up.
 - **The sRGB color set** and the body, height and build.
 
-### Guesses to check against a real `FFLResHigh.dat`
+### Not yet seen next to Mii Maker
 
-- **Glass texture wrapping with the head turned.** Front on, Iwata's and Brenderell's glasses match Mii Maker.
-- **The minimum heights** some eyes and mouths are kept to. FFL's 12 is assumed to be at a 256 texture.
-- **The open eye in a wink.** Its rotation may be off by one step.
+- **Expressions other than the neutral face.** All 19 draw. How far each eye turns and how short eyes and mouths may get were checked line by line against the FFL decompilation, but not yet against a Mii Maker capture.
+- **Glasses with the head turned.** FFL's glasses are one flat card in front of the face, and they turn as one here from -60 to 60 degrees with both lenses mirrored.
 
 ## Getting FFLResHigh.dat
 

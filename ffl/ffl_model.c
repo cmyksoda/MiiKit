@@ -167,19 +167,18 @@ static void draw_mask_part(ffl_canvas *c, const mask_part *p, int blend) {
 	}
 }
 
-/* Some eyes and mouths are kept from getting too thin. The limit is FFL's
- * 12 at a 256 texture, scaled with the texture: not confirmed. */
-static float min_height(float h, int is_mouth, int tex, float bs) {
+/* FFL keeps some eyes and mouths at least 12 texels tall, whatever the
+ * texture's size. */
+static float min_height(float h, int is_mouth, int type) {
 	static const int mouths[] = { 3, 15, 19, 20, 21, 23, 25 };
 	int hit = 0;
 	if (is_mouth) {
 		for (size_t i = 0; i < sizeof(mouths) / sizeof(mouths[0]); i++)
-			hit |= tex == mouths[i];
+			hit |= type == mouths[i];
 	} else {
-		hit = tex == 14 || tex == 26;
+		hit = type == 14 || type == 26;
 	}
-	float lim = 12 * bs / 4;
-	return hit && h < lim ? lim : h;
+	return hit && h < 12 ? 12 : h;
 }
 
 typedef struct {
@@ -230,7 +229,7 @@ static int build_mask(ffl_res *res, const ffl_charinfo *ci, const expr_info *x, 
 		p->px = 32 * bs;
 		p->py = (ci->mouth_y * POS_Y_MUL + POS_Y_ADD + 24.629572f) * bs;
 		p->sx = 6.1875f * base * bs;
-		p->sy = min_height(4.5f * base * base_y * bs, 1, x->mouth_tex, bs);
+		p->sy = min_height(4.5f * base * base_y * bs, 1, x->mouth_type);
 		p->origin = ORIGIN_CENTER;
 		p->tex = &t.mouth;
 		p->mode = 2;
@@ -256,14 +255,15 @@ static int build_mask(ffl_res *res, const ffl_charinfo *ci, const expr_info *x, 
 	{
 		float base = 0.4f * ci->eye_scale + 1, base_y = 0.12f * ci->eye_scale_y + 0.64f;
 		float spacing = ci->eye_x * SPACING_MUL;
+		/* Both eyes turn by the Mii's own eye type, even when an expression
+		 * swaps one eye's texture, as FFL does. */
+		float rot = (float) ((x->eye_rotate + eye_rot_off(ci->eye_type)) % 32) * 360 / 32;
 		for (int i = 0; i < 2; i++) {
-			int tex = x->eye_tex[i];
-			float rot = (float) ((x->eye_rotate + eye_rot_off(tex)) % 32) * 360 / 32;
 			mask_part *p = &parts[np++];
 			p->px = (i ? spacing + 32 : 32 - spacing) * bs;
 			p->py = (ci->eye_y * POS_Y_MUL + POS_Y_ADD + 13.822246f) * bs;
 			p->sx = 5.34375f * base * bs;
-			p->sy = min_height(4.5f * base * base_y * bs, 0, ci->eye_type, bs);
+			p->sy = min_height(4.5f * base * base_y * bs, 0, x->eye_tex[i]);
 			p->rot = i ? 360 - rot : rot;
 			p->origin = i ? ORIGIN_RIGHT : ORIGIN_LEFT;
 			p->tex = i ? eye1 : &t.eye[0];
