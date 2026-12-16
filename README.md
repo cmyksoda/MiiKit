@@ -17,7 +17,7 @@ MiiKit started as sdk/mii in [hbc-reborn](https://github.com/Monsterray/hbc-rebo
 | `miibody.c` | The Mii Channel's own bodies, skinned on the GPU, with their animations |
 | `miifx.c` | The Mii Channel's particle effects |
 | `miinand.c` | Reads the face models and bodies from the Wii's NAND |
-| `ffl/` | Experimental: reads Wii U and 3DS Miis and draws Miis as the Wii U does, from the user's own `FFLResHigh.dat`. It draws on the CPU for now, and hasn't been run on a Wii U itself yet. See [docs/ffl.md](docs/ffl.md) |
+| `ffl/` | Experimental: reads Wii U and 3DS Miis and draws Miis as the Wii U does, from the user's own `FFLResHigh.dat`. It draws on the CPU for now, and runs on the Wii U as well as on a PC. See [docs/ffl.md](docs/ffl.md) |
 
 Copy the files you need into your project. [example/](example) is a whole program that uses `mii.c`.
 
